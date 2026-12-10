@@ -1,0 +1,106 @@
+{% extends 'layouts/student_base.html' %}
+{% load static %}
+{% block title %}Food Menu | ServeSync{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-navy ss-display mb-1">Canteen Food Menu</h3>
+            <p class="text-muted mb-0 small">Live stock &amp; prices directly from ServeSync Campus Kitchen</p>
+        </div>
+        <a href="{% url 'orders:student_cart' %}" class="btn btn-navy px-4">
+            <i class="fa-solid fa-cart-shopping me-2"></i>View Cart (<span class="js-cart-badge">{{ cart_item_count }}</span>)
+        </a>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="sc-card p-3 mb-4">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-primary"></i></span>
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search samosa, dosa, chai, thali...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="availability" class="form-select">
+                    <option value="all" {% if selected_availability == 'all' %}selected{% endif %}>All Items</option>
+                    <option value="available" {% if selected_availability == 'available' %}selected{% endif %}>Available Only</option>
+                    <option value="unavailable" {% if selected_availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-navy w-100">Filter</button>
+                {% if search_query or selected_category or selected_availability != 'all' %}
+                <a href="{% url 'menu:student_menu' %}" class="btn btn-glass" title="Reset"><i class="fa-solid fa-rotate-left"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="row g-4">
+        {% for item in items %}
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="sc-card sc-card-hover food-card {% if not item.is_orderable %}opacity-75{% endif %}">
+                <a href="{% url 'menu:student_item_detail' item.pk %}" class="food-card-img-wrap text-decoration-none">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                    {% else %}
+                    <img src="{% static 'images/samosa_chai_combo.jpg' %}" alt="{{ item.name }}">
+                    {% endif %}
+                    <span class="position-absolute top-0 start-0 m-2 badge ss-category-chip rounded-pill">{{ item.category.name }}</span>
+                    {% if item.is_orderable %}
+                    <span class="position-absolute bottom-0 end-0 m-2 badge bg-success rounded-pill shadow-sm">Available</span>
+                    {% else %}
+                    <span class="position-absolute bottom-0 end-0 m-2 badge bg-danger rounded-pill shadow-sm">Out of Stock</span>
+                    {% endif %}
+                </a>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <a href="{% url 'menu:student_item_detail' item.pk %}" class="fw-bold text-navy text-decoration-none d-flex align-items-center gap-2 ss-display">
+                            <span class="veg-indicator {% if not item.is_veg %}non-veg{% endif %}"></span>
+                            <span>{{ item.name }}</span>
+                        </a>
+                    </div>
+                    <p class="text-muted small flex-grow-1 mb-2">{{ item.description|truncatechars:80 }}</p>
+                    <div class="small text-muted mb-3">
+                        <i class="fa-regular fa-clock me-1 text-primary"></i>~{{ item.prep_time_minutes }} min
+                        {% if item.is_orderable %}
+                        &bull; <span class="text-success fw-semibold">{{ item.stock_quantity }} left</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="fw-bold text-navy fs-5 ss-mono">₹{{ item.price }}</span>
+                        {% if item.is_orderable %}
+                        <button type="button" class="btn btn-sm btn-orange js-add-to-cart px-3" data-item-id="{{ item.id }}">
+                            <i class="fa-solid fa-cart-plus me-1"></i>Add to Cart
+                        </button>
+                        {% else %}
+                        <button type="button" class="btn btn-sm btn-secondary" disabled>Unavailable</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="sc-card p-5 text-center">
+                <div class="text-primary fs-1 mb-2"><i class="fa-solid fa-magnifying-glass"></i></div>
+                <h5 class="fw-bold text-navy ss-display">No matching food items found</h5>
+                <p class="text-muted">Try adjusting your search keywords or category filter.</p>
+                <a href="{% url 'menu:student_menu' %}" class="btn btn-navy">Show All Items</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

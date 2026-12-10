@@ -1,0 +1,54 @@
+{% extends 'layouts/student_base.html' %}
+{% block title %}Order Confirmed {{ order.unique_token }} | ServeSync{% endblock %}
+{% block content %}
+<div class="row justify-content-center ss-animate-in">
+    <div class="col-lg-7">
+        <div class="sc-card ss-rainbow-top p-4 p-md-5 text-center mb-4">
+            <div class="kpi-icon bg-emerald-soft mx-auto mb-3" style="width: 68px; height: 68px; font-size: 2rem;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2 class="fw-bold text-navy ss-display mb-1">Order Placed Successfully!</h2>
+            <p class="text-muted mb-4">Show this digital token at the ServeSync pickup counter during your reserved slot.</p>
+
+            <div class="token-ticket-hero mb-4">
+                <div class="text-uppercase small text-white opacity-75 fw-semibold mb-1" style="letter-spacing: 0.14em;">Digital Pickup Token</div>
+                <div class="display-4 fw-extrabold ss-mono text-white mb-3" style="letter-spacing: 0.08em;">{{ order.unique_token }}</div>
+                <div class="d-inline-flex flex-wrap justify-content-center gap-2 small">
+                    <span class="badge bg-white text-navy px-3 py-2 rounded-pill">
+                        <i class="fa-regular fa-clock me-1 text-orange"></i>{{ order.pickup_slot.label }}
+                    </span>
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                        Status: {{ order.status }}
+                    </span>
+                    {% if order.status != 'Cancelled' and order.status != 'Completed' %}
+                    <span class="badge bg-white text-primary px-3 py-2 rounded-pill ss-mono">
+                        <i class="fa-solid fa-stopwatch me-1 text-orange"></i>Est. ~{{ queue_prediction.estimated_wait_minutes }}m &bull; Ready ~{{ queue_prediction.estimated_pickup_time }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-start border rounded-4 p-3 p-md-4 mb-4" style="background: #F8FAFC;">
+                <div class="fw-bold text-navy ss-display mb-2">Order Summary</div>
+                {% for oi in order.items.all %}
+                <div class="d-flex justify-content-between small py-2 border-bottom">
+                    <span class="text-navy">{{ oi.quantity }}x {{ oi.menu_item.name }} <span class="text-muted ss-mono">(₹{{ oi.price_at_purchase }})</span></span>
+                    <span class="fw-semibold text-navy ss-mono">₹{{ oi.subtotal }}</span>
+                </div>
+                {% endfor %}
+                <div class="d-flex justify-content-between fw-bold text-navy pt-3 mt-1">
+                    <span>Total Paid / Payable</span>
+                    <span class="text-orange fs-5 ss-mono">₹{{ order.total_amount }}</span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{% url 'orders:student_order_track' order.pk %}" class="btn btn-navy btn-lg px-4">
+                    <i class="fa-solid fa-location-crosshairs me-2"></i>Track Order Live
+                </a>
+                <a href="{% url 'menu:student_menu' %}" class="btn btn-glass btn-lg px-4">Order More</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

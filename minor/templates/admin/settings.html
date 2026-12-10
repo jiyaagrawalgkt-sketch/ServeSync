@@ -1,0 +1,104 @@
+{% extends 'layouts/admin_base.html' %}
+{% block title %}Pickup Slots &amp; Settings | ServeSync Admin{% endblock %}
+{% block page_title %}Pickup Slots &amp; System Settings{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="sc-card ss-rainbow-top p-4 mb-4">
+                <h5 class="fw-bold text-navy ss-display mb-3"><i class="fa-regular fa-clock text-orange me-2"></i>Add Pickup Slot</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_slot">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger small">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Start Time</label>
+                            {{ form.start_time }}
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">End Time</label>
+                            {{ form.end_time }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Slot Capacity (Orders)</label>
+                        {{ form.capacity }}
+                    </div>
+                    <div class="form-check mb-4">
+                        {{ form.is_active }}
+                        <label class="form-check-label small fw-semibold">Active Immediately</label>
+                    </div>
+                    <button type="submit" class="btn btn-orange w-100">Create Pickup Slot</button>
+                </form>
+            </div>
+
+            <div class="sc-card p-4">
+                <h6 class="fw-bold text-navy ss-display mb-2">Daily Slot Counter Reset</h6>
+                <p class="small text-muted mb-3">Reset booked order counts across all pickup slots to 0 at the start of a new college day.</p>
+                <form method="post" data-confirm="Reset all pickup slot booked counts to 0?">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reset_bookings">
+                    <button type="submit" class="btn btn-outline-danger w-100">Reset All Slot Bookings</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="sc-card p-4">
+                <h5 class="fw-bold text-navy ss-display mb-3">Configured Pickup Slots</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Time Window</th>
+                                <th>Booked / Capacity</th>
+                                <th>Status</th>
+                                <th class="text-end">Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for slot in slots %}
+                            <tr>
+                                <td class="fw-bold text-navy ss-mono">{{ slot.label }}</td>
+                                <td>
+                                    <form method="post" class="d-flex align-items-center gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="update_capacity">
+                                        <input type="hidden" name="slot_id" value="{{ slot.pk }}">
+                                        <span class="small fw-semibold ss-mono text-primary">{{ slot.booked_count }} /</span>
+                                        <input type="number" name="capacity" value="{{ slot.capacity }}" min="{{ slot.booked_count|default:1 }}" class="form-control form-control-sm ss-mono" style="width: 75px;">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    {% if slot.is_active %}
+                                    <span class="badge text-bg-success rounded-pill">Active</span>
+                                    {% else %}
+                                    <span class="badge text-bg-secondary rounded-pill">Paused</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="toggle_slot">
+                                        <input type="hidden" name="slot_id" value="{{ slot.pk }}">
+                                        <button type="submit" class="btn btn-sm {% if slot.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                            {% if slot.is_active %}Pause{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No pickup slots created yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

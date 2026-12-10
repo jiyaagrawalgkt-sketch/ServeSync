@@ -1,0 +1,65 @@
+{% extends 'layouts/admin_base.html' %}
+{% block title %}Category Management | ServeSync Admin{% endblock %}
+{% block page_title %}Food Categories{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="sc-card ss-rainbow-top p-4">
+                <h5 class="fw-bold text-navy ss-display mb-3"><i class="fa-solid fa-tags text-orange me-2"></i>Create Category</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Category Name *</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <button type="submit" class="btn btn-orange w-100">Add Category</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="sc-card p-4">
+                <h5 class="fw-bold text-navy ss-display mb-3">All Food Categories</h5>
+                <div class="vstack gap-3">
+                    {% for cat in categories %}
+                    <div class="border rounded-4 p-3 d-flex flex-column flex-md-row align-items-md-center gap-2" style="background: #F8FAFC;">
+                        <form id="edit-cat-{{ cat.pk }}" method="post" class="row g-2 align-items-center flex-grow-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update">
+                            <input type="hidden" name="category_id" value="{{ cat.pk }}">
+                            <div class="col-md-4">
+                                <input type="text" name="name" value="{{ cat.name }}" class="form-control form-control-sm fw-semibold" required>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" name="description" value="{{ cat.description }}" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-2">
+                                <span class="badge bg-navy-soft ss-mono">{{ cat.item_count }} items</span>
+                            </div>
+                        </form>
+                        <div class="d-flex gap-1">
+                            <button type="submit" form="edit-cat-{{ cat.pk }}" class="btn btn-sm btn-navy">Save</button>
+                            <form method="post" data-confirm="Delete category {{ cat.name }}?">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="category_id" value="{{ cat.pk }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No categories created yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

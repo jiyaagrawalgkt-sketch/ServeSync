@@ -1,0 +1,85 @@
+{% extends 'layouts/staff_base.html' %}
+{% block title %}Order Queue | ServeSync Kitchen{% endblock %}
+{% block page_title %}Kitchen Order Queue{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="sc-card p-3 mb-4">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="token" value="{{ token_query }}" class="form-control" placeholder="Search by token (e.g. LNCT-2101) or student name...">
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>All Active Orders</option>
+                    <option value="Placed" {% if status_filter == 'Placed' %}selected{% endif %}>Placed (New)</option>
+                    <option value="Accepted" {% if status_filter == 'Accepted' %}selected{% endif %}>Accepted</option>
+                    <option value="Preparing" {% if status_filter == 'Preparing' %}selected{% endif %}>Preparing</option>
+                    <option value="Ready" {% if status_filter == 'Ready' %}selected{% endif %}>Ready</option>
+                    <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Cancelled" {% if status_filter == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-navy flex-grow-1">Search / Filter</button>
+                <a href="{% url 'orders:kitchen_orders' %}" class="btn btn-glass">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="sc-card p-3 p-md-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Student</th>
+                        <th>Items &amp; Quantities</th>
+                        <th>Pickup Slot</th>
+                        <th>Status</th>
+                        <th class="text-end">Kitchen Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr class="{% if order.status == 'Placed' %}table-warning bg-opacity-25{% endif %}">
+                        <td><span class="token-badge">{{ order.unique_token }}</span></td>
+                        <td>
+                            <div class="fw-semibold text-navy">{{ order.user.name }}</div>
+                            <small class="text-muted ss-mono">{{ order.user.enrollment_number|default:order.user.email }}</small>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for oi in order.items.all %}
+                                <span class="badge bg-navy-soft rounded-pill px-2 py-1">{{ oi.quantity }}x {{ oi.menu_item.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="small fw-semibold text-navy">{{ order.pickup_slot.label }}</td>
+                        <td><span class="badge text-bg-{{ order.badge_class }} rounded-pill px-3">{{ order.status }}</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                {% if order.next_staff_status %}
+                                <form method="post" action="{% url 'orders:kitchen_orders' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="order_id" value="{{ order.pk }}">
+                                    <input type="hidden" name="new_status" value="{{ order.next_staff_status }}">
+                                    <button type="submit" class="btn btn-sm btn-orange">
+                                        Move to {{ order.next_staff_status }}
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <a href="{% url 'orders:kitchen_order_detail' order.pk %}" class="btn btn-sm btn-glass">Details</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">No orders match the current search or status filter.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

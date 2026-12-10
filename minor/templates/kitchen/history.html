@@ -1,0 +1,53 @@
+{% extends 'layouts/staff_base.html' %}
+{% block title %}Order History | ServeSync Kitchen{% endblock %}
+{% block page_title %}Completed &amp; Cancelled Orders{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="sc-card p-3 mb-4">
+        <form method="get" class="row g-2">
+            <div class="col-md-8">
+                <input type="text" name="token" value="{{ token_query }}" class="form-control" placeholder="Search completed order token or student name...">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-navy flex-grow-1">Search</button>
+                <a href="{% url 'orders:kitchen_history' %}" class="btn btn-glass">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="sc-card p-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Student</th>
+                        <th>Items</th>
+                        <th>Slot</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><a href="{% url 'orders:kitchen_order_detail' order.pk %}" class="token-badge text-decoration-none">{{ order.unique_token }}</a></td>
+                        <td class="fw-semibold text-navy">{{ order.user.name }}</td>
+                        <td class="small text-muted">
+                            {% for oi in order.items.all %}{{ oi.quantity }}x {{ oi.menu_item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                        </td>
+                        <td class="small text-navy">{{ order.pickup_slot.label }}</td>
+                        <td class="fw-bold text-orange ss-mono">₹{{ order.total_amount }}</td>
+                        <td><span class="badge text-bg-{{ order.badge_class }} rounded-pill">{{ order.status }}</span></td>
+                        <td class="small text-muted">{{ order.updated_at|date:"d M, h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No completed or cancelled orders yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,246 @@
+{% extends 'layouts/public_base.html' %}
+{% load static %}
+{% block title %}ServeSync — Bright &amp; Smart Campus Canteen | LNCT Bhopal{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5 ss-animate-in">
+    <!-- Bright Colorful Hero Banner with Food Photography -->
+    <div class="hero-banner p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-4 g-lg-5 position-relative" style="z-index: 1;">
+            <div class="col-lg-6">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill bg-white bg-opacity-25 text-white mb-3 small fw-semibold" style="backdrop-filter: blur(8px);">
+                    <span class="ss-pulse-dot"></span>
+                    <span>ServeSync &bull; LNCT Group of Colleges, Bhopal</span>
+                </div>
+                <h1 class="display-4 fw-extrabold mb-3 ss-display lh-sm text-white">
+                    Fresh Campus Food.<br>
+                    <span class="ss-gradient-light">Zero Canteen Queues.</span>
+                </h1>
+                <p class="lead text-white mb-4 opacity-90" style="font-size: 1.08rem;">
+                    Order chilled cold coffee, cheesy pizza, grilled sandwiches, steaming momos, veg manchurian, and hot aloo puri online.
+                    Pick your break slot, get a digital token, and pick up right on time.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-light bg-white text-orange fw-bold btn-lg px-4 py-3 shadow">
+                        <i class="fa-solid fa-user-plus me-2"></i>Student Sign Up
+                    </a>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg px-4 py-3 fw-semibold">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Login to Dashboard
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 pt-1 small text-white opacity-90">
+                    <span><i class="fa-solid fa-bolt text-warning me-1"></i>Instant Token</span>
+                    <span><i class="fa-solid fa-clock text-warning me-1"></i>Reserved Break Slots</span>
+                    <span><i class="fa-solid fa-fire-burner text-warning me-1"></i>Live Kitchen Tracker</span>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="row g-3 align-items-center">
+                    <div class="col-12">
+                        <div class="rounded-4 overflow-hidden border border-2 border-white shadow-lg position-relative" style="height: 230px;">
+                            <img src="{% static 'images/canteen_pizza_sandwich_coffee.jpg' %}" alt="Cheesy Pizza, Grilled Sandwich and Cold Coffee" class="w-100 h-100 object-fit-cover">
+                            <div class="position-absolute bottom-0 start-0 end-0 p-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(to top, rgba(15,23,42,0.82), transparent);">
+                                <span class="text-white fw-bold small"><i class="fa-solid fa-star text-warning me-1"></i>Campus Favorites: Pizza, Grilled Sandwich &amp; Cold Coffee</span>
+                                <span class="badge bg-orange rounded-pill px-3">Fresh &amp; Hot</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="ss-holo-ticket">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fw-bold text-navy d-inline-flex align-items-center gap-2 small">
+                                    <i class="fa-solid fa-fire text-orange"></i>Live Campus Canteen Pulse
+                                </span>
+                                <span class="badge bg-emerald-soft rounded-pill px-3 py-1 d-inline-flex align-items-center gap-2">
+                                    <span class="ss-pulse-dot"></span>Kitchen Open
+                                </span>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-4">
+                                    <div class="rounded-4 p-2 text-center border" style="background: #FFF7ED;">
+                                        <div class="text-muted" style="font-size: 0.68rem;">Est. Wait</div>
+                                        <div class="fw-extrabold text-orange ss-mono fs-5">~{{ queue_prediction.estimated_wait_minutes }}m</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="rounded-4 p-2 text-center border" style="background: #EEF2FF;">
+                                        <div class="text-muted" style="font-size: 0.68rem;">Queue Load</div>
+                                        <div class="fw-extrabold text-primary fs-6">{{ queue_prediction.load_level }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="rounded-4 p-2 text-center border" style="background: #ECFDF5;">
+                                        <div class="text-muted" style="font-size: 0.68rem;">Open Slots</div>
+                                        <div class="fw-extrabold text-success ss-mono fs-5">{{ active_slots|length }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 align-items-center">
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center gap-2 p-2 rounded-3 border" style="background: #F8FAFC;">
+                                        <img src="{% static 'images/cold_coffee_dessert.jpg' %}" alt="Cold Coffee" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;">
+                                        <div class="lh-sm">
+                                            <div class="fw-bold text-navy" style="font-size: 0.78rem;">Cold Coffee</div>
+                                            <small class="text-orange fw-semibold" style="font-size: 0.7rem;">Chilled Favorite</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center gap-2 p-2 rounded-3 border" style="background: #F8FAFC;">
+                                        <img src="{% static 'images/samosa_chai_combo.jpg' %}" alt="Hot Snacks &amp; Chai" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;">
+                                        <div class="lh-sm">
+                                            <div class="fw-bold text-navy" style="font-size: 0.78rem;">Momos &amp; Snacks</div>
+                                            <small class="text-primary fw-semibold" style="font-size: 0.7rem;">Freshly Made</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vibrant Food Gallery Showcase -->
+    <section id="food-gallery" class="mb-5">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-4">
+            <div>
+                <span class="badge bg-pink-soft rounded-pill px-3 py-2 mb-2">Campus Favorites</span>
+                <h2 class="fw-bold text-navy ss-display mb-1">Fresh Food Visual Showcase</h2>
+                <p class="text-muted mb-0">Prepared fresh every break in our hygienic campus kitchen</p>
+            </div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-orange px-4">Explore Full Menu <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="ss-food-gallery-card">
+                    <img src="{% static 'images/canteen_pizza_sandwich_coffee.jpg' %}" alt="Cheesy Pizza, Grilled Sandwich and Cold Coffee">
+                    <div class="ss-food-gallery-overlay">
+                        <span class="badge bg-orange align-self-start rounded-pill mb-2">Pizza, Sandwich &amp; Cold Coffee</span>
+                        <h4 class="fw-bold mb-1 ss-display">Cheesy Pizza, Grilled Sandwich &amp; Cold Coffee</h4>
+                        <p class="small mb-0 opacity-90">Oven-baked cheesy pizza, crispy veg grilled sandwiches, and chilled frosted cold coffee.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="ss-food-gallery-card">
+                    <img src="{% static 'images/samosa_chai_combo.jpg' %}" alt="Hot Snacks, Aloo Puri and Chai">
+                    <div class="ss-food-gallery-overlay">
+                        <span class="badge bg-primary align-self-start rounded-pill mb-2">Snacks, Momos &amp; Chai</span>
+                        <h4 class="fw-bold mb-1 ss-display">Hot Samosas, Aloo Puri, Momos &amp; Manchurian</h4>
+                        <p class="small mb-0 opacity-90">Campus favorites served hot with spicy chutneys, veg manchurian, and aromatic chai.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow -->
+    <section id="workflow" class="mb-5">
+        <div class="text-center mb-4">
+            <span class="badge bg-navy-soft rounded-pill px-3 py-2 mb-2">4 Simple Steps</span>
+            <h2 class="fw-bold text-navy ss-display mb-1">How ServeSync Works</h2>
+            <p class="text-muted mx-auto" style="max-width: 560px;">End-to-end digital ordering built for LNCT Bhopal students and kitchen staff</p>
+        </div>
+        <div class="row g-3 g-lg-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="sc-card sc-card-hover ss-rainbow-top p-4 h-100 position-relative">
+                    <span class="ss-step-num">01</span>
+                    <div class="kpi-icon bg-orange-soft mb-3"><i class="fa-solid fa-utensils"></i></div>
+                    <h6 class="fw-bold text-navy mb-2">Browse Menu</h6>
+                    <p class="text-muted small mb-0">Check real-time availability, prep times, and prices across colorful categories.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="sc-card sc-card-hover ss-rainbow-top p-4 h-100 position-relative">
+                    <span class="ss-step-num">02</span>
+                    <div class="kpi-icon bg-navy-soft mb-3"><i class="fa-solid fa-clock"></i></div>
+                    <h6 class="fw-bold text-navy mb-2">Pick Time Slot</h6>
+                    <p class="text-muted small mb-0">Reserve an open campus break slot with guaranteed counter capacity.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="sc-card sc-card-hover ss-rainbow-top p-4 h-100 position-relative">
+                    <span class="ss-step-num">03</span>
+                    <div class="kpi-icon bg-cyan-soft mb-3"><i class="fa-solid fa-ticket"></i></div>
+                    <h6 class="fw-bold text-navy mb-2">Get Digital Token</h6>
+                    <p class="text-muted small mb-0">Instant unique token sent straight to the kitchen display queue.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="sc-card sc-card-hover ss-rainbow-top p-4 h-100 position-relative">
+                    <span class="ss-step-num">04</span>
+                    <div class="kpi-icon bg-emerald-soft mb-3"><i class="fa-solid fa-bell-concierge"></i></div>
+                    <h6 class="fw-bold text-navy mb-2">Collect &amp; Enjoy</h6>
+                    <p class="text-muted small mb-0">Track live status until Ready and pick up your meal hassle-free.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Menu Preview -->
+    <section id="menu-preview" class="mb-5">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+            <div>
+                <span class="badge bg-orange-soft rounded-pill px-3 py-1 mb-2">Live Kitchen Menu</span>
+                <h2 class="fw-bold text-navy ss-display mb-1">Today's Canteen Highlights</h2>
+                <p class="text-muted mb-0">Fresh dishes available right now in our campus kitchen</p>
+            </div>
+            <a href="{% url 'accounts:login' %}" class="btn btn-navy px-4">Order Now <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+
+        {% if featured_items %}
+        <div class="row g-4">
+            {% for item in featured_items %}
+            <div class="col-md-6 col-lg-4">
+                <div class="sc-card sc-card-hover food-card">
+                    <div class="food-card-img-wrap">
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                        {% else %}
+                        <img src="{% static 'images/canteen_pizza_sandwich_coffee.jpg' %}" alt="{{ item.name }}">
+                        {% endif %}
+                        <span class="position-absolute top-0 end-0 m-3 badge ss-category-chip rounded-pill">
+                            {{ item.category.name }}
+                        </span>
+                    </div>
+                    <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="fw-bold text-navy mb-0 d-flex align-items-center gap-2 ss-display">
+                                <span class="veg-indicator {% if not item.is_veg %}non-veg{% endif %}"></span>
+                                {{ item.name }}
+                            </h5>
+                            <span class="fw-bold text-orange fs-5 ss-mono">₹{{ item.price }}</span>
+                        </div>
+                        <p class="text-muted small flex-grow-1 mb-3">{{ item.description|truncatechars:90 }}</p>
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <span class="badge bg-emerald-soft rounded-pill px-3">Available</span>
+                            <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-outline-navy px-3">Sign in to Order</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="sc-card p-5 text-center text-muted">
+            <i class="fa-solid fa-utensils fa-2x mb-2 text-orange"></i>
+            <p class="mb-0">Menu items will appear here once seeded by the canteen administrator.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Designers Showcase Strip -->
+    <section class="sc-card ss-rainbow-top p-4 text-center">
+        <div class="small text-uppercase text-muted fw-bold mb-1" style="letter-spacing: 0.14em;">Project Identity</div>
+        <h5 class="fw-bold text-navy ss-display mb-1">Serve<span class="text-orange">Sync</span> &mdash; Smart Campus Canteen Ecosystem</h5>
+        <p class="text-muted small mb-0">
+            Designed by <strong class="text-navy">Mishti</strong>, <strong class="text-navy">Jiya Agrawal</strong> &amp; <strong class="text-navy">Nishtha Deshmukh</strong>
+        </p>
+    </section>
+</div>
+{% endblock %}

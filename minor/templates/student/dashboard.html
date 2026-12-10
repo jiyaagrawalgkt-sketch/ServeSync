@@ -1,0 +1,332 @@
+{% extends 'layouts/student_base.html' %}
+{% load static %}
+{% block title %}Student Dashboard | ServeSync{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <!-- Bright Colorful Hero Greeting Banner with Food Showcase -->
+    <div class="hero-banner p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-25 text-white small fw-semibold mb-2">
+                    <span class="ss-pulse-dot"></span>
+                    <span>Campus Canteen Live</span>
+                </div>
+                <h2 class="fw-bold text-white ss-display mb-1">Welcome, <span class="ss-gradient-light">{{ request.user.name }}</span>!</h2>
+                <p class="text-white opacity-90 mb-3 small">
+                    {{ request.user.department|default:"LNCT Bhopal" }}
+                    {% if request.user.enrollment_number %} &bull; Enrollment: <strong class="ss-mono">{{ request.user.enrollment_number }}</strong>{% endif %}
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'menu:student_menu' %}" class="btn btn-light bg-white text-orange fw-bold px-4 shadow-sm">
+                        <i class="fa-solid fa-bowl-food me-2"></i>Browse Full Menu
+                    </a>
+                    <a href="{% url 'orders:student_cart' %}" class="btn btn-outline-light px-3 fw-semibold">
+                        <i class="fa-solid fa-cart-shopping me-1"></i>Cart (<span class="js-cart-badge">{{ cart_item_count }}</span>)
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="row g-2">
+                    <div class="col-7">
+                        <div class="rounded-4 overflow-hidden border border-2 border-white shadow" style="height: 145px;">
+                            <img src="{% static 'images/canteen_pizza_sandwich_coffee.jpg' %}" alt="Pizza, Grilled Sandwich and Cold Coffee" class="w-100 h-100 object-fit-cover">
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <div class="rounded-4 overflow-hidden border border-2 border-white shadow" style="height: 145px;">
+                            <img src="{% static 'images/cold_coffee_dessert.jpg' %}" alt="Cold Coffee and Canteen Favorites" class="w-100 h-100 object-fit-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Active Orders</div>
+                        <div class="fs-2 fw-bold text-orange ss-mono">{{ active_order_count }}</div>
+                    </div>
+                    <div class="kpi-icon bg-orange-soft"><i class="fa-solid fa-fire-burner"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Completed Orders</div>
+                        <div class="fs-2 fw-bold text-success ss-mono">{{ completed_count }}</div>
+                    </div>
+                    <div class="kpi-icon bg-emerald-soft"><i class="fa-solid fa-circle-check"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Total Orders</div>
+                        <div class="fs-2 fw-bold text-navy ss-mono">{{ total_orders_count }}</div>
+                    </div>
+                    <div class="kpi-icon bg-navy-soft"><i class="fa-solid fa-receipt"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Total Spent</div>
+                        <div class="fs-2 fw-bold text-cyan ss-mono">₹{{ total_spent|floatformat:0 }}</div>
+                    </div>
+                    <div class="kpi-icon bg-cyan-soft"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Queue Prediction & Student Spending Insights -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="sc-card ss-rainbow-top p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-navy ss-display mb-0">
+                            <i class="fa-solid fa-stopwatch text-orange me-2"></i>Smart Queue Prediction
+                        </h5>
+                        <span class="badge {% if queue_prediction.load_level == 'Busy' %}bg-danger-subtle text-danger{% elif queue_prediction.load_level == 'Moderate' %}bg-orange-soft{% else %}bg-emerald-soft{% endif %} rounded-pill px-3">
+                            {{ queue_prediction.load_level }} Load
+                        </span>
+                    </div>
+                    <p class="text-muted small mb-3">Live kitchen wait forecast calculated from pending orders and dish preparation times.</p>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <div class="rounded-4 p-3 text-center border" style="background: #FFF7ED;">
+                                <div class="small text-muted" style="font-size: 0.72rem;">Est. Wait</div>
+                                <div class="fs-4 fw-bold text-orange ss-mono">~{{ queue_prediction.estimated_wait_minutes }}m</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="rounded-4 p-3 text-center border" style="background: #EEF2FF;">
+                                <div class="small text-muted" style="font-size: 0.72rem;">Pending</div>
+                                <div class="fs-4 fw-bold text-primary ss-mono">{{ queue_prediction.pending_orders_count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="rounded-4 p-3 text-center border" style="background: #ECFDF5;">
+                                <div class="small text-muted" style="font-size: 0.72rem;">Avg Prep</div>
+                                <div class="fs-4 fw-bold text-success ss-mono">{{ queue_prediction.avg_prep_minutes }}m</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rounded-4 p-3 border d-flex justify-content-between align-items-center" style="background: #F8FAFC;">
+                    <div class="small">
+                        <div class="text-muted">If you order right now</div>
+                        <div class="fw-bold text-navy">Ready around <span class="text-primary ss-mono">{{ queue_prediction.estimated_pickup_time }}</span></div>
+                    </div>
+                    <a href="{% url 'menu:student_menu' %}" class="btn btn-sm btn-orange">Order Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="sc-card ss-rainbow-top p-4 h-100">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold text-navy ss-display mb-0">
+                            <i class="fa-solid fa-wallet text-primary me-2"></i>Weekly Spending Insights
+                        </h5>
+                        <small class="text-muted">Last 7 days &bull; Top category: <strong class="text-navy">{{ spending_insights.top_category }}</strong></small>
+                    </div>
+                    <form method="post" class="d-flex align-items-center gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_budget">
+                        <div class="input-group input-group-sm" style="width: 190px;">
+                            <span class="input-group-text bg-white">₹</span>
+                            <input type="number" name="weekly_budget" value="{{ spending_insights.weekly_budget|floatformat:0 }}" min="50" max="50000" step="10" class="form-control ss-mono" aria-label="Weekly budget">
+                            <button type="submit" class="btn btn-navy">Set</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-5">
+                        <div class="vstack gap-2">
+                            <div class="p-3 rounded-4 border" style="background: #F8FAFC;">
+                                <div class="d-flex justify-content-between small text-muted mb-1">
+                                    <span>7-Day Expenses</span>
+                                    <span class="ss-mono fw-semibold text-navy">{{ spending_insights.weekly_orders }} orders</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-navy ss-mono">₹{{ spending_insights.weekly_spent|floatformat:0 }} <span class="fs-6 fw-normal text-muted">/ ₹{{ spending_insights.weekly_budget|floatformat:0 }}</span></div>
+                                <div class="progress mt-2" style="height: 8px;">
+                                    <div class="progress-bar {% if spending_insights.is_over_budget %}bg-danger{% elif spending_insights.utilization_pct >= 80 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ spending_insights.utilization_pct }}%;"></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center p-3 rounded-4 border {% if spending_insights.is_over_budget %}border-danger bg-danger-subtle{% else %}bg-emerald-soft{% endif %}">
+                                <span class="small fw-semibold">
+                                    {% if spending_insights.is_over_budget %}Over Weekly Budget{% else %}Remaining Budget{% endif %}
+                                </span>
+                                <span class="fw-bold fs-5 ss-mono">
+                                    {% if spending_insights.is_over_budget %}-₹{{ spending_insights.over_budget_amount|floatformat:0 }}{% else %}₹{{ spending_insights.remaining_budget|floatformat:0 }}{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <div style="height: 175px;"><canvas id="studentSpendingChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Orders Tracker -->
+    {% if active_orders %}
+    <div class="sc-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-navy ss-display mb-0 d-flex align-items-center gap-2">
+                <span class="ss-pulse-dot orange"></span>
+                <span>Active Orders in Progress</span>
+            </h5>
+            <a href="{% url 'orders:student_my_orders' %}" class="small fw-semibold text-primary text-decoration-none">View All Orders <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-3">
+            {% for order in active_orders %}
+            <div class="col-md-6">
+                <div class="rounded-4 p-3 p-md-4 h-100 d-flex flex-column justify-content-between border" style="background: #F8FAFC;">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="token-badge">{{ order.unique_token }}</span>
+                            <span class="badge text-bg-{{ order.badge_class }} rounded-pill px-3 py-2">{{ order.status }}</span>
+                        </div>
+                        <div class="small text-muted mb-2">
+                            <i class="fa-regular fa-clock me-1 text-primary"></i>Slot: <strong class="text-navy">{{ order.pickup_slot.label }}</strong> &bull; Total: <strong class="text-orange ss-mono">₹{{ order.total_amount }}</strong>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                            {% if order.status == 'Ready' %}
+                            <span class="badge bg-emerald-soft rounded-pill px-3 py-1"><i class="fa-solid fa-bell-concierge me-1"></i>Ready for pickup now</span>
+                            {% else %}
+                            <span class="badge bg-orange-soft rounded-pill px-3 py-1 ss-mono"><i class="fa-solid fa-hourglass-half me-1"></i>Est. ~{{ order.queue_prediction.estimated_wait_minutes }} mins (Ready ~{{ order.queue_prediction.estimated_pickup_time }})</span>
+                            <span class="badge bg-navy-soft rounded-pill px-2 py-1 ss-mono">#{{ order.queue_prediction.queue_position }} in queue</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            {% for oi in order.items.all %}
+                                <span class="badge bg-white text-navy border rounded-pill px-2 py-1">{{ oi.quantity }}x {{ oi.menu_item.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 pt-2 border-top">
+                        <a href="{% url 'orders:student_order_track' order.pk %}" class="btn btn-sm btn-navy flex-grow-1">
+                            <i class="fa-solid fa-location-crosshairs me-1"></i>Track Live Status
+                        </a>
+                        <a href="{% url 'orders:student_order_confirmation' order.pk %}" class="btn btn-sm btn-glass">Token</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Categories Quick Browse -->
+    <div class="mb-4">
+        <h5 class="fw-bold text-navy ss-display mb-3">Browse by Category</h5>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'menu:student_menu' %}" class="btn btn-navy btn-sm rounded-pill px-3">All Categories</a>
+            {% for cat in categories %}
+            <a href="{% url 'menu:student_menu' %}?category={{ cat.id }}" class="btn btn-glass btn-sm rounded-pill px-3">
+                {{ cat.name }} <span class="badge bg-navy-soft rounded-pill ms-1">{{ cat.item_count }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Featured Available Food Items -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-navy ss-display mb-0">Ready to Order Now</h5>
+        <a href="{% url 'menu:student_menu' %}" class="text-orange fw-semibold text-decoration-none small">See Full Menu <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+
+    <div class="row g-4">
+        {% for item in featured_items %}
+        <div class="col-sm-6 col-lg-3">
+            <div class="sc-card sc-card-hover food-card">
+                <a href="{% url 'menu:student_item_detail' item.pk %}" class="food-card-img-wrap text-decoration-none">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                    {% else %}
+                    <img src="{% static 'images/canteen_pizza_sandwich_coffee.jpg' %}" alt="{{ item.name }}">
+                    {% endif %}
+                    <span class="position-absolute top-0 start-0 m-2 badge ss-category-chip rounded-pill">{{ item.category.name }}</span>
+                </a>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <a href="{% url 'menu:student_item_detail' item.pk %}" class="fw-bold text-navy text-decoration-none d-flex align-items-center gap-2 ss-display">
+                            <span class="veg-indicator {% if not item.is_veg %}non-veg{% endif %}"></span>
+                            <span>{{ item.name }}</span>
+                        </a>
+                    </div>
+                    <p class="text-muted small flex-grow-1 mb-3">{{ item.description|truncatechars:70 }}</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="fw-bold text-navy fs-5 ss-mono">₹{{ item.price }}</span>
+                        <button type="button" class="btn btn-sm btn-orange js-add-to-cart px-3" data-item-id="{{ item.id }}">
+                            <i class="fa-solid fa-plus me-1"></i>Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="sc-card p-5 text-center text-muted">
+                <i class="fa-solid fa-utensils fa-2x mb-2 text-orange"></i>
+                <p class="mb-0">No available menu items right now.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{{ spending_chart_json|json_script:"student-spending-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('student-spending-data');
+    const canvas = document.getElementById('studentSpendingChart');
+    if (!el || !canvas) return;
+    const chartData = JSON.parse(el.textContent);
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: 'Daily Spend (₹)',
+                data: chartData.amounts,
+                backgroundColor: 'rgba(79, 70, 229, 0.82)',
+                hoverBackgroundColor: '#F97316',
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 11 } } },
+                y: { beginAtZero: true, grid: { color: 'rgba(15, 23, 42, 0.06)' }, ticks: { color: '#64748B', font: { size: 11 } } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

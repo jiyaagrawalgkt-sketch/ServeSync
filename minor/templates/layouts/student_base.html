@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block layout %}
+<nav class="navbar navbar-expand-lg student-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-navy fw-bold" href="{% url 'dashboard:student_dashboard' %}">
+            <span class="ss-brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" stroke-dasharray="14 6"/>
+                    <path d="M8.5 13.5C8.5 11.5 10.2 10 12 10C13.8 10 15.5 8.5 15.5 6.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="12" cy="12" r="2.2" fill="#fff"/>
+                </svg>
+            </span>
+            <span class="ss-display fs-5">Serve<span class="text-orange">Sync</span></span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 d-lg-none">
+            <a href="{% url 'orders:student_cart' %}" class="btn btn-glass position-relative px-3">
+                <i class="fa-solid fa-cart-shopping text-navy"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-orange js-cart-badge"
+                      {% if cart_item_count == 0 %}style="display:none"{% endif %}>{{ cart_item_count }}</span>
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#studentNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+
+        <div class="collapse navbar-collapse" id="studentNav">
+            <ul class="navbar-nav me-auto ms-lg-4 gap-1 mt-3 mt-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}"
+                       href="{% url 'dashboard:student_dashboard' %}">
+                        <i class="fa-solid fa-house me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'menu' in request.path %}active{% endif %}"
+                       href="{% url 'menu:student_menu' %}">
+                        <i class="fa-solid fa-bowl-food me-1"></i>Food Menu
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'orders' in request.path %}active{% endif %}"
+                       href="{% url 'orders:student_my_orders' %}">
+                        <i class="fa-solid fa-receipt me-1"></i>My Orders
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+                <a href="{% url 'orders:student_cart' %}" class="btn btn-glass position-relative px-3 d-none d-lg-inline-flex align-items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-orange"></i>
+                    <span class="fw-semibold text-navy">Cart</span>
+                    <span class="badge rounded-pill bg-orange js-cart-badge"
+                          {% if cart_item_count == 0 %}style="display:none"{% endif %}>{{ cart_item_count }}</span>
+                </a>
+
+                <div class="dropdown">
+                    <button class="btn btn-navy dropdown-toggle px-3 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <i class="fa-regular fa-circle-user"></i>
+                        <span>{{ request.user.name|truncatechars:18 }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end rounded-4 p-1">
+                        <li class="px-3 py-2 border-bottom mb-1">
+                            <div class="fw-bold small text-navy">{{ request.user.name }}</div>
+                            <div class="text-muted ss-mono" style="font-size: 0.74rem;">{{ request.user.enrollment_number|default:request.user.email }}</div>
+                        </li>
+                        <li><a class="dropdown-item py-2" href="{% url 'accounts:student_profile' %}"><i class="fa-solid fa-user-gear me-2 text-primary"></i>My Profile</a></li>
+                        <li><a class="dropdown-item py-2" href="{% url 'orders:student_my_orders' %}"><i class="fa-solid fa-clock-rotate-left me-2 text-orange"></i>Order History</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item py-2 text-danger fw-semibold">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="py-4 py-lg-5 flex-grow-1">
+    <div class="container">{% block content %}{% endblock %}</div>
+</main>
+
+<footer class="ss-footer py-3 mt-auto">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+        <div><strong class="text-navy ss-display">Serve<span class="text-orange">Sync</span></strong> &bull; LNCT Bhopal</div>
+        <div>Designed by <strong class="text-navy">Mishti, Jiya Agrawal &amp; Nishtha Deshmukh</strong></div>
+    </div>
+</footer>
+{% endblock %}

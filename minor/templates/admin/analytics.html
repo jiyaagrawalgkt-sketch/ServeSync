@@ -1,0 +1,180 @@
+{% extends 'layouts/admin_base.html' %}
+{% block title %}Analytics &amp; Reports | ServeSync Admin{% endblock %}
+{% block page_title %}Sales Analytics &amp; Downloadable Reports{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold text-navy ss-display mb-1">Canteen Performance Reports</h4>
+            <p class="text-muted mb-0 small">Real-time database insights across daily, weekly, category, and pickup slot metrics</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'analytics:export_orders_csv' %}" class="btn btn-navy">
+                <i class="fa-solid fa-file-csv me-2"></i>Download All Orders CSV
+            </a>
+            <a href="{% url 'analytics:export_sales_csv' %}" class="btn btn-orange">
+                <i class="fa-solid fa-download me-2"></i>Download Item Sales CSV
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="sc-card p-4 h-100">
+                <h5 class="fw-bold text-navy ss-display mb-3">Daily Revenue &amp; Orders (Last 7 Days)</h5>
+                <div style="height: 280px;"><canvas id="dailyChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="sc-card p-4 h-100">
+                <h5 class="fw-bold text-navy ss-display mb-3">Weekly Revenue Trend</h5>
+                <div style="height: 280px;"><canvas id="weeklyChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="sc-card p-4 h-100">
+                <h5 class="fw-bold text-navy ss-display mb-3">Top Selling Food Items</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Dish</th>
+                                <th>Category</th>
+                                <th>Units Sold</th>
+                                <th class="text-end">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in popular_items %}
+                            <tr>
+                                <td class="fw-semibold text-navy">{{ item.menu_item__name }}</td>
+                                <td class="small text-muted">{{ item.menu_item__category__name }}</td>
+                                <td><span class="badge bg-navy-soft ss-mono">{{ item.total_qty }}</span></td>
+                                <td class="text-end fw-bold text-orange ss-mono">₹{{ item.total_revenue|floatformat:2 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No sales data yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="sc-card p-4 h-100">
+                <h5 class="fw-bold text-navy ss-display mb-3">Pickup Slot Utilization</h5>
+                <div class="vstack gap-3">
+                    {% for s in slot_utilization %}
+                    <div>
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span class="text-navy">{{ s.label }}</span>
+                            <span class="text-primary ss-mono">{{ s.booked_count }}/{{ s.capacity }} ({{ s.utilization_pct }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-orange" style="width: {{ s.utilization_pct }}%;"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">No active slots configured.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Food Waste Intelligence & Next-Day Prep Planner -->
+    <div id="waste-planner" class="sc-card ss-rainbow-top p-4 mt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold text-navy ss-display mb-1">
+                    <i class="fa-solid fa-seedling text-success me-2"></i>Food Waste Intelligence &amp; Next-Day Prep Planner
+                </h5>
+                <p class="text-muted small mb-0">Identifies low-demand or overstocked items over the last {{ waste_intel.analysis_days }} days and recommends tomorrow's prep quantity.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge text-bg-danger rounded-pill px-3 py-2">{{ waste_intel.high_risk_count }} High Risk</span>
+                <span class="badge text-bg-warning rounded-pill px-3 py-2">{{ waste_intel.moderate_risk_count }} Moderate</span>
+                <span class="badge bg-orange-soft rounded-pill px-3 py-2 ss-mono">{{ waste_intel.total_surplus_units }} Surplus Units (~₹{{ waste_intel.potential_waste_value|floatformat:0 }})</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Food Item</th>
+                        <th>Sold ({{ waste_intel.analysis_days }}d)</th>
+                        <th>Avg / Day</th>
+                        <th>Current Stock</th>
+                        <th>Suggested Next-Day Prep</th>
+                        <th>Status</th>
+                        <th>Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in waste_intel.low_demand_items %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold text-navy">{{ row.name }}</div>
+                            <small class="text-muted">{{ row.category }} &bull; ₹{{ row.price }}</small>
+                        </td>
+                        <td class="ss-mono">{{ row.total_sold }}</td>
+                        <td class="ss-mono text-muted">{{ row.avg_daily_demand }}</td>
+                        <td class="ss-mono fw-semibold text-navy">{{ row.current_stock }}</td>
+                        <td><span class="badge bg-navy-soft ss-mono px-3 py-2">{{ row.recommended_prep }} units</span></td>
+                        <td><span class="badge text-bg-{{ row.badge_class }} rounded-pill">{{ row.risk_level }}</span></td>
+                        <td class="small text-muted">{{ row.suggestion }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No menu items available for waste analysis.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{ daily_json|json_script:"analytics-daily" }}
+{{ weekly_json|json_script:"analytics-weekly" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const daily = JSON.parse(document.getElementById('analytics-daily').textContent);
+    const weekly = JSON.parse(document.getElementById('analytics-weekly').textContent);
+
+    new Chart(document.getElementById('dailyChart'), {
+        type: 'bar',
+        data: {
+            labels: daily.labels,
+            datasets: [
+                { label: 'Revenue (₹)', data: daily.revenues, backgroundColor: '#4F46E5', borderRadius: 6 },
+                { label: 'Orders', data: daily.order_counts, backgroundColor: '#F97316', borderRadius: 6 }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    new Chart(document.getElementById('weeklyChart'), {
+        type: 'line',
+        data: {
+            labels: weekly.labels,
+            datasets: [{
+                label: 'Weekly Revenue (₹)',
+                data: weekly.revenues,
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                fill: true,
+                tension: 0.35
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+});
+</script>
+{% endblock %}

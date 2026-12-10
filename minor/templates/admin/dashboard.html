@@ -1,0 +1,267 @@
+{% extends 'layouts/admin_base.html' %}
+{% block title %}Admin Dashboard | ServeSync{% endblock %}
+{% block page_title %}Executive Canteen Overview{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Total Orders</div>
+                        <div class="fs-2 fw-bold text-navy ss-mono">{{ metrics.total_orders }}</div>
+                        <small class="text-primary fw-medium">{{ metrics.today_orders }} today</small>
+                    </div>
+                    <div class="kpi-icon bg-navy-soft"><i class="fa-solid fa-receipt"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Pending / Active</div>
+                        <div class="fs-2 fw-bold text-orange ss-mono">{{ metrics.pending_orders }}</div>
+                        <small class="text-muted">{{ metrics.completed_orders }} completed</small>
+                    </div>
+                    <div class="kpi-icon bg-orange-soft"><i class="fa-solid fa-hourglass-half"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Total Revenue</div>
+                        <div class="fs-2 fw-bold text-success ss-mono">₹{{ metrics.total_revenue|floatformat:0 }}</div>
+                        <small class="text-success fw-medium">₹{{ metrics.today_revenue|floatformat:0 }} today</small>
+                    </div>
+                    <div class="kpi-icon bg-emerald-soft"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Students &amp; Menu</div>
+                        <div class="fs-2 fw-bold text-navy ss-mono">{{ metrics.total_students }} <span class="fs-6 text-muted fw-normal">students</span></div>
+                        <small class="text-muted">{{ metrics.available_items }}/{{ metrics.total_menu_items }} items available</small>
+                    </div>
+                    <div class="kpi-icon bg-cyan-soft"><i class="fa-solid fa-user-graduate"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="sc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-navy ss-display mb-0">7-Day Orders &amp; Revenue Trend</h5>
+                    <a href="{% url 'analytics:admin_analytics' %}" class="btn btn-sm btn-outline-navy">Full Analytics</a>
+                </div>
+                <div style="height: 290px;"><canvas id="adminDailyChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="sc-card p-4 h-100">
+                <h5 class="fw-bold text-navy ss-display mb-3">Order Status Breakdown</h5>
+                <div style="height: 240px;"><canvas id="adminStatusChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Tables -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-navy ss-display mb-0">Recent Orders</h5>
+                    <a href="{% url 'orders:admin_orders' %}" class="small fw-semibold text-primary text-decoration-none">View All <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Student</th>
+                                <th>Slot</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><a href="{% url 'orders:admin_order_detail' order.pk %}" class="token-badge text-decoration-none">{{ order.unique_token }}</a></td>
+                                <td class="small fw-semibold text-navy">{{ order.user.name }}</td>
+                                <td class="small text-muted">{{ order.pickup_slot.label }}</td>
+                                <td class="fw-bold text-navy ss-mono">₹{{ order.total_amount }}</td>
+                                <td><span class="badge text-bg-{{ order.badge_class }} rounded-pill">{{ order.status }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No orders placed yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sc-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-navy ss-display mb-0">Popular Dishes</h5>
+                    <a href="{% url 'dashboard:admin_menu' %}" class="small fw-semibold text-orange text-decoration-none">Manage Menu</a>
+                </div>
+                <div class="vstack gap-2 mb-4">
+                    {% for item in popular_items %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <div class="fw-semibold small text-navy">{{ item.menu_item__name }}</div>
+                            <small class="text-muted">{{ item.total_qty }} sold</small>
+                        </div>
+                        <span class="fw-bold text-orange small ss-mono">₹{{ item.total_revenue|floatformat:0 }}</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">No sales recorded yet.</p>
+                    {% endfor %}
+                </div>
+
+                <h6 class="fw-bold text-danger mb-2"><i class="fa-solid fa-triangle-exclamation me-1"></i>Low / Out of Stock</h6>
+                {% for inv in low_stock %}
+                <div class="d-flex justify-content-between small py-1 text-navy">
+                    <span>{{ inv.menu_item.name }}</span>
+                    <span class="badge {% if inv.quantity == 0 %}text-bg-danger{% else %}text-bg-warning{% endif %} rounded-pill">{{ inv.quantity }} left</span>
+                </div>
+                {% empty %}
+                <p class="text-success small mb-0">All inventory items are well stocked.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Food Waste Intelligence -->
+    <div class="sc-card ss-rainbow-top p-4 mt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h5 class="fw-bold text-navy ss-display mb-0">
+                    <i class="fa-solid fa-leaf text-success me-2"></i>Food Waste Intelligence &amp; Next-Day Prep Suggestions
+                </h5>
+                <small class="text-muted">Based on last {{ waste_intel.analysis_days }} days of orders vs. current inventory</small>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge bg-orange-soft rounded-pill px-3 py-2 ss-mono">{{ waste_intel.total_surplus_units }} surplus units (~₹{{ waste_intel.potential_waste_value|floatformat:0 }})</span>
+                <a href="{% url 'analytics:admin_analytics' %}#waste-planner" class="btn btn-sm btn-navy">Full Prep Planner</a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Dish</th>
+                        <th>Sold ({{ waste_intel.analysis_days }}d)</th>
+                        <th>Current Stock</th>
+                        <th>Tomorrow Prep</th>
+                        <th>Risk</th>
+                        <th>Suggested Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in waste_intel.low_demand_items %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold text-navy">{{ row.name }}</div>
+                            <small class="text-muted">{{ row.category }}</small>
+                        </td>
+                        <td class="ss-mono">{{ row.total_sold }} <small class="text-muted">({{ row.avg_daily_demand }}/day)</small></td>
+                        <td class="ss-mono fw-semibold text-navy">{{ row.current_stock }}</td>
+                        <td><span class="badge bg-navy-soft ss-mono px-3 py-2">{{ row.recommended_prep }} units</span></td>
+                        <td><span class="badge text-bg-{{ row.badge_class }} rounded-pill">{{ row.risk_level }}</span></td>
+                        <td class="small text-muted">{{ row.suggestion }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">Add menu items and orders to generate food waste suggestions.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{ daily_json|json_script:"daily-data" }}
+{{ status_breakdown_json|json_script:"status-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const daily = JSON.parse(document.getElementById('daily-data').textContent);
+    const statusMap = JSON.parse(document.getElementById('status-data').textContent);
+
+    const gridColor = 'rgba(15, 23, 42, 0.08)';
+    const tickColor = '#475569';
+
+    new Chart(document.getElementById('adminDailyChart'), {
+        type: 'bar',
+        data: {
+            labels: daily.labels,
+            datasets: [
+                {
+                    label: 'Revenue (₹)',
+                    data: daily.revenues,
+                    backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                    borderRadius: 7,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'Orders',
+                    data: daily.order_counts,
+                    type: 'line',
+                    borderColor: '#F97316',
+                    backgroundColor: '#F97316',
+                    borderWidth: 2.5,
+                    tension: 0.35,
+                    yAxisID: 'y1',
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+                y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor }, title: { display: true, text: 'Revenue (₹)', color: tickColor } },
+                y1: { beginAtZero: true, position: 'right', ticks: { color: tickColor }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Orders', color: tickColor } }
+            }
+        }
+    });
+
+    const statusLabels = Object.keys(statusMap);
+    const statusValues = Object.values(statusMap);
+    new Chart(document.getElementById('adminStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels.length ? statusLabels : ['No Orders'],
+            datasets: [{
+                data: statusValues.length ? statusValues : [1],
+                backgroundColor: ['#4F46E5', '#0EA5E9', '#F59E0B', '#10B981', '#64748B', '#EF4444'],
+                borderColor: '#FFFFFF',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#334155', padding: 14 } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

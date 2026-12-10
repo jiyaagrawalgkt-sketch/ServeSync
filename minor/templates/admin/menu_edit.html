@@ -1,0 +1,62 @@
+{% extends 'layouts/admin_base.html' %}
+{% block title %}Edit {{ item.name }} | ServeSync Admin{% endblock %}
+{% block page_title %}Edit Menu Item{% endblock %}
+{% block content %}
+<div class="row justify-content-center ss-animate-in">
+    <div class="col-lg-7">
+        <div class="sc-card ss-rainbow-top p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-navy ss-display mb-0">Edit "{{ item.name }}"</h5>
+                <a href="{% url 'dashboard:admin_menu' %}" class="btn btn-sm btn-glass">Back to Menu</a>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label class="form-label small fw-semibold">Item Name</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Category</label>
+                        {{ form.category }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Price (₹)</label>
+                        {{ form.price }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Stock Quantity</label>
+                        {{ form.initial_stock }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Prep Time (min)</label>
+                        {{ form.prep_time_minutes }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Image</label>
+                        {{ form.image }}
+                    </div>
+                    <div class="col-12 d-flex gap-4">
+                        <div class="form-check">
+                            {{ form.is_veg }}
+                            <label class="form-check-label small fw-semibold">Vegetarian</label>
+                        </div>
+                        <div class="form-check">
+                            {{ form.available }}
+                            <label class="form-check-label small fw-semibold">Available for Ordering</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-navy px-4">Save Changes</button>
+                    <a href="{% url 'dashboard:admin_menu' %}" class="btn btn-glass">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

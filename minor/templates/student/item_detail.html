@@ -1,0 +1,87 @@
+{% extends 'layouts/student_base.html' %}
+{% load static %}
+{% block title %}{{ item.name }} | ServeSync{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'menu:student_menu' %}" class="text-primary text-decoration-none fw-semibold">Food Menu</a></li>
+            <li class="breadcrumb-item active text-muted">{{ item.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="sc-card ss-rainbow-top p-4 p-lg-5 mb-5">
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-md-5">
+                <div class="rounded-4 overflow-hidden border shadow-sm" style="height: 340px; background: #FFF7ED;">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-100 h-100 object-fit-cover">
+                    {% else %}
+                    <img src="{% static 'images/canteen_pizza_sandwich_coffee.jpg' %}" alt="{{ item.name }}" class="w-100 h-100 object-fit-cover">
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge bg-navy-soft px-3 py-2 rounded-pill">{{ item.category.name }}</span>
+                    {% if item.is_orderable %}
+                    <span class="badge bg-emerald-soft px-3 py-2 rounded-pill">Available ({{ item.stock_quantity }} in stock)</span>
+                    {% else %}
+                    <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill">Currently Unavailable</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="fw-bold text-navy ss-display d-flex align-items-center gap-2 mb-2">
+                    <span class="veg-indicator {% if not item.is_veg %}non-veg{% endif %}"></span>
+                    {{ item.name }}
+                </h2>
+
+                <div class="display-6 fw-bold text-orange ss-mono mb-3">₹{{ item.price }}</div>
+                <p class="text-muted mb-4">{{ item.description }}</p>
+
+                <div class="d-flex flex-wrap align-items-center gap-4 text-muted small mb-4">
+                    <span><i class="fa-regular fa-clock me-1 text-primary"></i>Prep Time: ~{{ item.prep_time_minutes }} mins</span>
+                    <span><i class="fa-solid fa-leaf me-1 text-success"></i>{% if item.is_veg %}Pure Veg{% else %}Non-Veg{% endif %}</span>
+                </div>
+
+                {% if item.is_orderable %}
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="input-group" style="width: 155px;">
+                        <button type="button" class="btn btn-glass js-qty-step" data-target="#detailQty" data-delta="-1" aria-label="Decrease quantity"><i class="fa-solid fa-minus"></i></button>
+                        <input type="number" id="detailQty" class="form-control text-center fw-bold ss-mono" value="1" min="1" max="{{ item.stock_quantity }}">
+                        <button type="button" class="btn btn-glass js-qty-step" data-target="#detailQty" data-delta="1" aria-label="Increase quantity"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <button type="button" class="btn btn-orange btn-lg px-4 js-add-to-cart" data-item-id="{{ item.id }}" data-qty-input="#detailQty">
+                        <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart
+                    </button>
+                    <a href="{% url 'orders:student_cart' %}" class="btn btn-outline-navy btn-lg">Go to Cart</a>
+                </div>
+                {% else %}
+                <div class="alert alert-warning rounded-4 mb-0">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>This item is currently out of stock or paused by the kitchen.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if related_items %}
+    <h5 class="fw-bold text-navy ss-display mb-3">More from {{ item.category.name }}</h5>
+    <div class="row g-3">
+        {% for rel in related_items %}
+        <div class="col-6 col-md-3">
+            <div class="sc-card sc-card-hover p-3 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <a href="{% url 'menu:student_item_detail' rel.pk %}" class="fw-bold text-navy text-decoration-none d-block mb-1 ss-display">{{ rel.name }}</a>
+                    <div class="text-orange fw-bold ss-mono mb-3">₹{{ rel.price }}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-navy js-add-to-cart" data-item-id="{{ rel.id }}">
+                    <i class="fa-solid fa-plus me-1"></i>Add
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

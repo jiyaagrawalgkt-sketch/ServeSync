@@ -1,0 +1,138 @@
+{% extends 'layouts/admin_base.html' %}
+{% block title %}Menu Management | ServeSync Admin{% endblock %}
+{% block page_title %}Menu Management{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="sc-card ss-rainbow-top p-4">
+                <h5 class="fw-bold text-navy ss-display mb-3"><i class="fa-solid fa-plus-circle text-orange me-2"></i>Add New Food Item</h5>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Item Name *</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold">Category *</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold">Price (₹) *</label>
+                            {{ form.price }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Description *</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Food Image</label>
+                        {{ form.image }}
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Initial Stock</label>
+                            {{ form.initial_stock }}
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Prep Time (min)</label>
+                            {{ form.prep_time_minutes }}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-4 mb-4">
+                        <div class="form-check">
+                            {{ form.is_veg }}
+                            <label class="form-check-label small fw-semibold">Vegetarian</label>
+                        </div>
+                        <div class="form-check">
+                            {{ form.available }}
+                            <label class="form-check-label small fw-semibold">Available</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-orange w-100">Add Food Item</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="sc-card p-4">
+                <form method="get" class="row g-2 mb-3">
+                    <div class="col-md-5">
+                        <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Search food items...">
+                    </div>
+                    <div class="col-md-4">
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-navy flex-grow-1">Filter</button>
+                        <a href="{% url 'dashboard:admin_menu' %}" class="btn btn-sm btn-glass">Reset</a>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% if item.image %}
+                                        <img src="{{ item.image.url }}" alt="{{ item.name }}" class="rounded-2 object-fit-cover border" style="width: 42px; height: 42px;">
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-bold text-navy small">{{ item.name }}</div>
+                                            <small class="text-muted">{{ item.prep_time_minutes }} min</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="small text-muted">{{ item.category.name }}</td>
+                                <td class="fw-bold text-orange ss-mono">₹{{ item.price }}</td>
+                                <td class="small ss-mono text-navy">{{ item.stock_quantity }}</td>
+                                <td>
+                                    {% if item.is_orderable %}
+                                    <span class="badge text-bg-success rounded-pill">Available</span>
+                                    {% else %}
+                                    <span class="badge text-bg-danger rounded-pill">Unavailable</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{% url 'dashboard:admin_menu_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a>
+                                        <form method="post" data-confirm="Delete {{ item.name }}?">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="item_id" value="{{ item.pk }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No menu items found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

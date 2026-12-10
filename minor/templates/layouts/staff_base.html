@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block layout %}
+<div class="dashboard-shell">
+    <aside class="sc-sidebar" id="scSidebar">
+        <div class="sidebar-brand d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <span class="ss-brand-mark" aria-hidden="true">
+                    <i class="fa-solid fa-fire-burner"></i>
+                </span>
+                <div>
+                    <div class="fw-bold text-white lh-sm ss-display">Serve<span class="text-warning">Sync</span></div>
+                    <small class="text-white-50" style="font-size: 0.72rem;">Kitchen Command</small>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-light d-lg-none" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <nav class="py-3 flex-grow-1 overflow-auto">
+            <div class="px-3 mb-2 text-uppercase text-white-50 fw-bold" style="font-size: 0.68rem; letter-spacing: 0.1em;">Operations</div>
+            <a href="{% url 'dashboard:kitchen_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'kitchen_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-gauge-high"></i> Kitchen Dashboard
+            </a>
+            <a href="{% url 'orders:kitchen_orders' %}" class="sidebar-link {% if request.resolver_match.url_name == 'kitchen_orders' or request.resolver_match.url_name == 'kitchen_order_detail' %}active{% endif %}">
+                <i class="fa-solid fa-list-check"></i> Order Queue
+            </a>
+            <a href="{% url 'orders:kitchen_history' %}" class="sidebar-link {% if request.resolver_match.url_name == 'kitchen_history' %}active{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left"></i> Order History
+            </a>
+            <a href="{% url 'inventory:kitchen_inventory' %}" class="sidebar-link {% if request.resolver_match.url_name == 'kitchen_inventory' %}active{% endif %}">
+                <i class="fa-solid fa-boxes-stacked"></i> Stock &amp; Availability
+            </a>
+            {% if request.user.is_canteen_admin %}
+            <div class="px-3 mt-4 mb-2 text-uppercase text-white-50 fw-bold" style="font-size: 0.68rem; letter-spacing: 0.1em;">Switch Panel</div>
+            <a href="{% url 'dashboard:admin_dashboard' %}" class="sidebar-link">
+                <i class="fa-solid fa-shield-halved"></i> Admin Console
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="p-3 border-top border-white border-opacity-10">
+            <div class="small text-white-50 mb-2">Signed in as <strong class="text-white">{{ request.user.name }}</strong></div>
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-light btn-sm w-100">
+                    <i class="fa-solid fa-right-from-bracket me-1"></i>Logout
+                </button>
+            </form>
+            <div class="text-center text-white-50 mt-3" style="font-size: 0.68rem;">
+                ServeSync &bull; Mishti, Jiya &amp; Nishtha
+            </div>
+        </div>
+    </aside>
+
+    <div class="sc-main-area">
+        <header class="sc-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-glass d-lg-none" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <h5 class="mb-0 fw-bold text-navy ss-display">{% block page_title %}Kitchen Operations{% endblock %}</h5>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <form action="{% url 'orders:kitchen_orders' %}" method="get" class="d-none d-md-flex">
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="token" class="form-control" placeholder="Search token (LNCT-...)">
+                        <button class="btn btn-navy" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </form>
+                <span class="badge bg-orange-soft px-3 py-2 rounded-pill fw-semibold d-inline-flex align-items-center gap-2">
+                    <span class="ss-pulse-dot orange"></span>Live Kitchen
+                </span>
+            </div>
+        </header>
+
+        <main class="p-4 flex-grow-1">{% block content %}{% endblock %}</main>
+    </div>
+</div>
+{% endblock %}

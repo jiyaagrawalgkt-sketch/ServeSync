@@ -1,0 +1,95 @@
+{% extends 'layouts/admin_base.html' %}
+{% block title %}Staff Management | ServeSync Admin{% endblock %}
+{% block page_title %}Kitchen Staff &amp; Admin Accounts{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="sc-card ss-rainbow-top p-4">
+                <h5 class="fw-bold text-navy ss-display mb-3"><i class="fa-solid fa-user-plus text-orange me-2"></i>Create Staff / Admin Account</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Full Name *</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Role *</label>
+                        {{ form.role }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Phone</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Initial Password *</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-orange w-100">Create Account</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="sc-card p-4">
+                <h5 class="fw-bold text-navy ss-display mb-3">Authorized Staff &amp; Administrators</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name &amp; Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in staff_users %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-navy">{{ u.name }}</div>
+                                    <small class="text-muted">{{ u.email }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge {% if u.role == 'admin' %}bg-navy-soft{% else %}bg-orange-soft{% endif %} rounded-pill">
+                                        {{ u.get_role_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if u.is_active %}
+                                    <span class="badge text-bg-success rounded-pill">Active</span>
+                                    {% else %}
+                                    <span class="badge text-bg-danger rounded-pill">Disabled</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if u.pk != request.user.pk %}
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="toggle">
+                                        <input type="hidden" name="user_id" value="{{ u.pk }}">
+                                        <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                            {% if u.is_active %}Disable{% else %}Enable{% endif %}
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <span class="small text-primary fw-semibold">Current Session</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

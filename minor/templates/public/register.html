@@ -1,0 +1,80 @@
+{% extends 'layouts/public_base.html' %}
+{% load static %}
+{% block title %}Student Registration | ServeSync{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5 ss-animate-in">
+    <div class="row justify-content-center align-items-stretch g-4">
+        <div class="col-lg-4 d-none d-lg-flex">
+            <div class="sc-card p-4 w-100 d-flex flex-column justify-content-between" style="background: linear-gradient(160deg, #FFF7ED 0%, #EEF2FF 100%);">
+                <div>
+                    <span class="badge bg-navy-soft rounded-pill px-3 py-2 mb-3">Join ServeSync</span>
+                    <h3 class="fw-bold text-navy ss-display mb-2">Skip Break-Time Crowds</h3>
+                    <p class="text-muted small mb-4">Create your LNCT student account in seconds and enjoy instant digital tokens.</p>
+                </div>
+                <div class="rounded-4 overflow-hidden shadow-sm border border-2 border-white mb-3" style="height: 240px;">
+                    <img src="{% static 'images/canteen_pizza_sandwich_coffee.jpg' %}" alt="Cold Coffee, Pizza and Grilled Sandwich" class="w-100 h-100 object-fit-cover">
+                </div>
+                <div class="small text-muted">
+                    <i class="fa-solid fa-utensils text-orange me-1"></i>Cold Coffee, Pizza, Sandwich, Momos, Manchurian &amp; Aloo Puri
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9 col-lg-6">
+            <div class="sc-card ss-rainbow-top p-4 p-md-5 h-100">
+                <div class="text-center mb-4">
+                    <span class="badge bg-orange-soft px-3 py-2 rounded-pill fw-semibold mb-2">LNCT Bhopal Student Portal</span>
+                    <h3 class="fw-bold text-navy ss-display mb-1">Create Your ServeSync Account</h3>
+                    <p class="text-muted small mb-0">Order food online, pick your break slot, and get instant digital tokens</p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Full Name *</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">College Email *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Enrollment Number</label>
+                            {{ form.enrollment_number }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Department</label>
+                            {{ form.department }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Password *</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Confirm Password *</label>
+                            {{ form.confirm_password }}
+                            {% if form.confirm_password.errors %}<div class="text-danger small mt-1">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-orange btn-lg w-100 mt-4 mb-3 py-2">
+                        <i class="fa-solid fa-user-check me-2"></i>Register &amp; Continue
+                    </button>
+                </form>
+
+                <div class="text-center small text-muted">
+                    Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-primary text-decoration-none">Sign in here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

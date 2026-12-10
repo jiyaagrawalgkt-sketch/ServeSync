@@ -1,0 +1,219 @@
+{% extends 'layouts/staff_base.html' %}
+{% block title %}Kitchen Dashboard | ServeSync{% endblock %}
+{% block page_title %}Kitchen Operations Queue{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <!-- KPI Strip -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">New / Placed</div>
+                        <div class="fs-2 fw-bold text-orange ss-mono" id="kpiPlaced">{{ counts.placed }}</div>
+                    </div>
+                    <div class="kpi-icon bg-orange-soft"><i class="fa-solid fa-bell"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Accepted &amp; Preparing</div>
+                        <div class="fs-2 fw-bold text-primary ss-mono" id="kpiProgress">{{ counts.accepted|add:counts.preparing }}</div>
+                    </div>
+                    <div class="kpi-icon bg-navy-soft"><i class="fa-solid fa-fire-burner"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Ready for Pickup</div>
+                        <div class="fs-2 fw-bold text-success ss-mono" id="kpiReady">{{ counts.ready }}</div>
+                    </div>
+                    <div class="kpi-icon bg-emerald-soft"><i class="fa-solid fa-bell-concierge"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="sc-card sc-card-hover ss-rainbow-top kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted fw-semibold mb-1">Completed Today</div>
+                        <div class="fs-2 fw-bold text-navy ss-mono">{{ counts.completed_today }}</div>
+                    </div>
+                    <div class="kpi-icon bg-cyan-soft"><i class="fa-solid fa-check-double"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prominent New / Pending Orders -->
+    <div class="sc-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h5 class="fw-bold text-navy ss-display mb-0 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-bolt text-orange"></i>
+                    <span>New Incoming Orders</span>
+                    <span class="badge bg-orange rounded-pill ss-mono">{{ new_orders|length }}</span>
+                </h5>
+                <small class="text-muted">
+                    Queue Load: <strong class="text-navy">{{ queue_prediction.load_level }}</strong> &bull;
+                    Avg Prep: <strong class="text-primary ss-mono">{{ queue_prediction.avg_prep_minutes }}m</strong> &bull;
+                    Est. New Order Wait: <strong class="text-orange ss-mono">~{{ queue_prediction.estimated_wait_minutes }}m</strong>
+                </small>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-glass" onclick="window.location.reload()">
+                    <i class="fa-solid fa-rotate me-1 text-primary"></i>Refresh Queue
+                </button>
+                <a href="{% url 'orders:kitchen_orders' %}" class="btn btn-sm btn-navy">Full Queue</a>
+            </div>
+        </div>
+
+        {% if new_orders %}
+        <div class="row g-3">
+            {% for order in new_orders %}
+            <div class="col-md-6 col-xl-4">
+                <div class="sc-card kitchen-new-order p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="token-badge">{{ order.unique_token }}</span>
+                            <span class="badge text-bg-primary rounded-pill">Placed</span>
+                        </div>
+                        <div class="fw-bold text-navy ss-display">{{ order.user.name }}</div>
+                        <div class="small text-muted mb-3">
+                            <i class="fa-regular fa-clock me-1 text-orange"></i>Slot: <strong class="text-navy">{{ order.pickup_slot.label }}</strong>
+                        </div>
+                        <ul class="list-unstyled small rounded-3 p-2 mb-3 bg-light border">
+                            {% for oi in order.items.all %}
+                            <li class="d-flex justify-content-between py-1 px-1 text-navy">
+                                <span><strong class="text-orange ss-mono">{{ oi.quantity }}x</strong> {{ oi.menu_item.name }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% if order.notes %}
+                        <div class="small text-danger mb-3 fw-medium"><i class="fa-regular fa-comment-dots me-1"></i>{{ order.notes }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2 pt-2 border-top">
+                        <form method="post" action="{% url 'orders:kitchen_orders' %}" class="flex-grow-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="order_id" value="{{ order.pk }}">
+                            <input type="hidden" name="new_status" value="Accepted">
+                            <input type="hidden" name="next" value="{% url 'dashboard:kitchen_dashboard' %}">
+                            <button type="submit" class="btn btn-orange btn-sm w-100 fw-semibold">
+                                <i class="fa-solid fa-check me-1"></i>Accept Order
+                            </button>
+                        </form>
+                        <a href="{% url 'orders:kitchen_order_detail' order.pk %}" class="btn btn-sm btn-glass">Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-mug-hot fa-2x mb-2 text-orange"></i>
+            <p class="mb-0">No unaccepted new orders right now. Queue updates automatically every 10s.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <!-- Preparing / Accepted -->
+        <div class="col-lg-6">
+            <div class="sc-card p-4 h-100">
+                <h5 class="fw-bold text-navy ss-display mb-3"><i class="fa-solid fa-fire-burner text-warning me-2"></i>Accepted &amp; Preparing</h5>
+                <div class="vstack gap-3">
+                    {% for order in in_progress_orders %}
+                    <div class="border rounded-4 p-3" style="background: #F8FAFC;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="token-badge">{{ order.unique_token }}</span>
+                                <span class="ms-2 fw-semibold text-navy">{{ order.user.name }}</span>
+                            </div>
+                            <span class="badge text-bg-{{ order.badge_class }} rounded-pill">{{ order.status }}</span>
+                        </div>
+                        <div class="small text-muted mb-3">
+                            Slot: <span class="text-navy fw-medium">{{ order.pickup_slot.label }}</span> &bull;
+                            {% for oi in order.items.all %}{{ oi.quantity }}x {{ oi.menu_item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form method="post" action="{% url 'orders:kitchen_orders' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="order_id" value="{{ order.pk }}">
+                                <input type="hidden" name="new_status" value="{{ order.next_staff_status }}">
+                                <input type="hidden" name="next" value="{% url 'dashboard:kitchen_dashboard' %}">
+                                <button type="submit" class="btn btn-sm btn-navy">
+                                    Mark {{ order.next_staff_status }}
+                                </button>
+                            </form>
+                            <a href="{% url 'orders:kitchen_order_detail' order.pk %}" class="btn btn-sm btn-glass">View</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">No orders currently being prepared.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Ready for Pickup -->
+        <div class="col-lg-6">
+            <div class="sc-card p-4 h-100">
+                <h5 class="fw-bold text-navy ss-display mb-3"><i class="fa-solid fa-bell-concierge text-success me-2"></i>Ready for Counter Pickup</h5>
+                <div class="vstack gap-3">
+                    {% for order in ready_orders %}
+                    <div class="border border-success rounded-4 p-3" style="background: #ECFDF5;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="token-badge">{{ order.unique_token }}</span>
+                                <span class="ms-2 fw-semibold text-navy">{{ order.user.name }}</span>
+                            </div>
+                            <span class="badge text-bg-success rounded-pill">Ready</span>
+                        </div>
+                        <div class="small text-muted mb-3">
+                            Slot: <span class="text-navy fw-medium">{{ order.pickup_slot.label }}</span> &bull; <span class="text-orange fw-bold ss-mono">₹{{ order.total_amount }}</span>
+                        </div>
+                        <form method="post" action="{% url 'orders:kitchen_orders' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="order_id" value="{{ order.pk }}">
+                            <input type="hidden" name="new_status" value="Completed">
+                            <input type="hidden" name="next" value="{% url 'dashboard:kitchen_dashboard' %}">
+                            <button type="submit" class="btn btn-sm btn-success fw-semibold">
+                                <i class="fa-solid fa-check-double me-1"></i>Mark Completed (Picked Up)
+                            </button>
+                        </form>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">No orders currently waiting at the pickup counter.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    let initialPlaced = {{ counts.placed }};
+    setInterval(async () => {
+        try {
+            const res = await fetch('/api/orders/kitchen-queue/?status=active');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.counts && data.counts.placed > initialPlaced) {
+                showToast('New student order received in kitchen!', 'warning');
+                setTimeout(() => window.location.reload(), 1000);
+            }
+        } catch (err) {}
+    }, 10000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'layouts/student_base.html' %}
+{% block title %}Checkout | ServeSync{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="mb-4">
+        <h3 class="fw-bold text-navy ss-display mb-1">Checkout &amp; Pickup Slot</h3>
+        <p class="text-muted mb-0 small">Select your preferred pickup window to reserve your instant kitchen token</p>
+    </div>
+
+    <form method="post" action="{% url 'orders:student_checkout' %}" data-loading="true">
+        {% csrf_token %}
+        <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="sc-card p-4 mb-4">
+                    <h5 class="fw-bold text-navy ss-display mb-3"><i class="fa-regular fa-clock text-orange me-2"></i>1. Select Pickup Slot</h5>
+                    <div class="row g-3">
+                        {% for slot in slots %}
+                        <div class="col-md-6">
+                            <label class="d-block position-relative w-100 h-100" style="cursor: {% if slot.is_available %}pointer{% else %}not-allowed{% endif %};">
+                                <input type="radio" name="pickup_slot_id" value="{{ slot.id }}" class="btn-check"
+                                       {% if not slot.is_available %}disabled{% endif %} required>
+                                <div class="ss-slot-card h-100 {% if not slot.is_available %}opacity-50{% endif %}">
+                                    <div class="fw-bold text-navy ss-mono">{{ slot.label }}</div>
+                                    <div class="small mt-1">
+                                        {% if slot.is_available %}
+                                        <span class="text-success fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>{{ slot.remaining_capacity }} of {{ slot.capacity }} slots left</span>
+                                        {% else %}
+                                        <span class="text-danger fw-semibold"><i class="fa-solid fa-ban me-1"></i>Slot Full</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <div class="alert alert-warning mb-0">No active pickup slots are configured. Please contact canteen admin.</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="sc-card p-4">
+                    <h5 class="fw-bold text-navy ss-display mb-3"><i class="fa-regular fa-note-sticky text-primary me-2"></i>2. Kitchen Instructions (Optional)</h5>
+                    <textarea name="notes" rows="3" class="form-control" placeholder="E.g. Less spicy, extra chutney, no onions..."></textarea>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="sc-card ss-rainbow-top p-4">
+                    <h5 class="fw-bold text-navy ss-display mb-3">Final Order Review</h5>
+                    <div class="vstack gap-2 mb-3">
+                        {% for entry in cart.items %}
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div>
+                                <div class="fw-semibold text-navy">{{ entry.quantity }}x {{ entry.menu_item.name }}</div>
+                                <small class="text-muted ss-mono">₹{{ entry.unit_price }} each</small>
+                            </div>
+                            <span class="fw-bold text-navy ss-mono">₹{{ entry.subtotal }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 mb-3">
+                        <span class="fs-5 fw-bold text-navy">Total Amount</span>
+                        <span class="fs-3 fw-bold text-orange ss-mono">₹{{ cart.total_amount }}</span>
+                    </div>
+
+                    <div class="rounded-4 p-3 border mb-4" style="background: linear-gradient(135deg, #EEF2FF, #FFF7ED);">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-bold text-navy"><i class="fa-solid fa-stopwatch text-orange me-1"></i>Smart Queue Estimate</span>
+                            <span class="badge bg-white text-primary border rounded-pill ss-mono">#{{ queue_prediction.queue_position }} in queue</span>
+                        </div>
+                        <div class="small text-muted">
+                            Est. Wait: <strong class="text-navy ss-mono">~{{ queue_prediction.estimated_wait_minutes }} mins</strong> &bull;
+                            Pickup around <strong class="text-primary ss-mono">{{ queue_prediction.estimated_pickup_time }}</strong>
+                            ({{ queue_prediction.pending_orders_count }} active order{{ queue_prediction.pending_orders_count|pluralize }} ahead)
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-orange btn-lg w-100 mb-2 py-2">
+                        <i class="fa-solid fa-check-double me-2"></i>Place Order &amp; Generate Token
+                    </button>
+                    <a href="{% url 'orders:student_cart' %}" class="btn btn-glass w-100">Back to Cart</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'layouts/student_base.html' %}
+{% block title %}Shopping Cart | ServeSync{% endblock %}
+{% block content %}
+<div class="ss-animate-in">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-navy ss-display mb-1">Your Shopping Cart</h3>
+            <p class="text-muted mb-0 small">Review quantities and proceed to pickup slot selection</p>
+        </div>
+        <a href="{% url 'menu:student_menu' %}" class="btn btn-glass">
+            <i class="fa-solid fa-plus me-2 text-primary"></i>Add More Items
+        </a>
+    </div>
+
+    {% if cart.items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sc-card p-3 p-md-4">
+                {% if cart.has_unavailable %}
+                <div class="alert alert-danger rounded-4">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>Some items in your cart are unavailable or exceed remaining stock. Please adjust or remove them before checkout.
+                </div>
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Food Item</th>
+                                <th>Unit Price</th>
+                                <th style="width: 170px;">Quantity</th>
+                                <th>Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in cart.items %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        {% if entry.menu_item.image %}
+                                        <img src="{{ entry.menu_item.image.url }}" alt="{{ entry.menu_item.name }}" class="rounded-3 object-fit-cover border" style="width: 56px; height: 56px;">
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-bold text-navy">{{ entry.menu_item.name }}</div>
+                                            {% if entry.is_orderable %}
+                                            <small class="text-success fw-medium">{{ entry.stock }} available</small>
+                                            {% else %}
+                                            <small class="text-danger fw-semibold">Unavailable / Low Stock ({{ entry.stock }} left)</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="fw-semibold ss-mono text-navy">₹{{ entry.unit_price }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <form method="post" action="{% url 'orders:student_cart' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="update">
+                                            <input type="hidden" name="menu_item_id" value="{{ entry.menu_item.id }}">
+                                            <input type="hidden" name="quantity" value="{{ entry.quantity|add:'-1' }}">
+                                            <button type="submit" class="btn btn-sm btn-glass"><i class="fa-solid fa-minus"></i></button>
+                                        </form>
+                                        <span class="px-3 fw-bold ss-mono text-navy">{{ entry.quantity }}</span>
+                                        <form method="post" action="{% url 'orders:student_cart' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="update">
+                                            <input type="hidden" name="menu_item_id" value="{{ entry.menu_item.id }}">
+                                            <input type="hidden" name="quantity" value="{{ entry.quantity|add:'1' }}">
+                                            <button type="submit" class="btn btn-sm btn-glass" {% if entry.quantity >= entry.stock %}disabled{% endif %}><i class="fa-solid fa-plus"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td class="fw-bold text-primary ss-mono">₹{{ entry.subtotal }}</td>
+                                <td class="text-end">
+                                    <form method="post" action="{% url 'orders:student_cart' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="remove">
+                                        <input type="hidden" name="menu_item_id" value="{{ entry.menu_item.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove"><i class="fa-solid fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end mt-3 pt-3 border-top">
+                    <form method="post" action="{% url 'orders:student_cart' %}" data-confirm="Clear all items from your cart?">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="clear">
+                        <button type="submit" class="btn btn-sm btn-glass">Clear Cart</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sc-card ss-rainbow-top p-4">
+                <h5 class="fw-bold text-navy ss-display mb-3">Order Summary</h5>
+                <div class="d-flex justify-content-between mb-2 text-muted small">
+                    <span>Total Items</span>
+                    <span class="fw-semibold text-navy ss-mono">{{ cart.item_count }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-muted small">
+                    <span>Counter Service Fee</span>
+                    <span class="text-success fw-semibold">FREE</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-bold fs-5 text-navy">Total Payable</span>
+                    <span class="fw-bold fs-3 text-orange ss-mono">₹{{ cart.total_amount }}</span>
+                </div>
+
+                {% if cart.has_unavailable %}
+                <button class="btn btn-secondary btn-lg w-100" disabled>Resolve Unavailable Items</button>
+                {% else %}
+                <a href="{% url 'orders:student_checkout' %}" class="btn btn-orange btn-lg w-100 py-2">
+                    Proceed to Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="sc-card ss-rainbow-top p-5 text-center">
+        <div class="kpi-icon bg-orange-soft mx-auto mb-3" style="width: 68px; height: 68px; font-size: 1.6rem;"><i class="fa-solid fa-cart-shopping"></i></div>
+        <h4 class="fw-bold text-navy ss-display">Your Cart is Empty</h4>
+        <p class="text-muted mb-4">Explore fresh snacks, South Indian dishes, meals, and beverages from the canteen menu.</p>
+        <a href="{% url 'menu:student_menu' %}" class="btn btn-orange px-4 py-2">Browse Food Menu</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
