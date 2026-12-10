@@ -12,3 +12,11 @@ media/food/*.jpeg
 media/food/*.webp
 .DS_Store
 Thumbs.db
+
+# Environment and secrets
+.venv/
+venv/
+.env
+__pycache__/
+*.py[cod]
+db.sqlite3
